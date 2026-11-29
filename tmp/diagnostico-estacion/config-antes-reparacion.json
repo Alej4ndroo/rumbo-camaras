@@ -1,0 +1,49 @@
+{
+  "puerto": "COM3",
+  "tara": null,
+  "cuentasPorKg": null,
+  "camaras": null,
+  "calibracionPesoReferencia": {
+    "masaKg": 0.5,
+    "origen": "Muestras estables transcritas de capturas del usuario; calibración inicial aproximada",
+    "adcSinCarga": [
+      -368912,
+      -368824,
+      -368814,
+      -368739,
+      -368984,
+      -369045,
+      -368956,
+      -368827,
+      -368926,
+      -369083,
+      -369057,
+      -369000,
+      -369130,
+      -368838
+    ],
+    "adcConCarga": [
+      -308696,
+      -308677,
+      -308927,
+      -309151,
+      -309217,
+      -309288,
+      -309279,
+      -309271,
+      -309387,
+      -309317,
+      -309276,
+      -309184,
+      -309365,
+      -309263,
+      -309090
+    ],
+    "medianaSinCarga": -368941.0,
+    "medianaConCarga": -309263,
+    "fecha": "2026-11-26",
+    "alimentacionHX711": "5V",
+    "dt": "D10",
+    "sck": "D11"
+  }
+}

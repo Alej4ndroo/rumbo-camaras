@@ -7,6 +7,9 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const withoutWeb = process.argv.includes('--sin-web');
+// Run npm through Node so Windows does not need to spawn npm.cmd directly.
+const npmCli = process.env.npm_execpath;
+if (!npmCli) throw new Error('Usa npm run dev o npm run dev:services.');
 
 const processes: Array<{ name: string; dir: string; color: number }> = [
   { name: 'gateway', dir: 'services/apiGateway', color: 36 },
@@ -26,7 +29,7 @@ const width = Math.max(...processes.map((proc) => proc.name.length));
 const children: ChildProcess[] = [];
 
 for (const proc of processes) {
-  const child = spawn('npm', ['run', 'dev'], {
+  const child = spawn(process.execPath, [npmCli, 'run', 'dev'], {
     cwd: resolve(root, proc.dir),
     env: { ...process.env, FORCE_COLOR: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],

@@ -1,5 +1,7 @@
 # Rumbo · Plataforma de entregas inteligentes
 
+La estación física integra **Arduino Uno, HX711, dos cámaras y TFT MCUFRIEND**. Consulta [station/README.md](station/README.md) para cargar el firmware, calibrar los sensores y recibir los datos reales en el formulario del cliente.
+
 Sistema web para una empresa de mensajería en Morelia: registrar pedidos y asignar cómo se entregan
 (camioneta, motocicleta, bicicleta o dron) con un **algoritmo genético**, recomendaciones de **varios
 proveedores de IA** intercambiables, **mapas simulados** (sin pagar la API de Google), pagos

@@ -1,0 +1,1 @@
+Copia de MCUFRIEND_kbv 3.0.0 de la instalación del usuario. Origen: https://github.com/prenticedavid/MCUFRIEND_kbv . Licencias en license.txt. Cambio local: RESET_ACTIVE/RESET_IDLE/RESET_OUTPUT desactivados solo en ATmega328P porque LCD_RST va al RESET físico del Uno y A4 es DT del HX711. No altera la librería global. No habilitar USE_SPECIAL en esta copia reducida.\n

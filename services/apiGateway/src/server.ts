@@ -10,6 +10,8 @@ import { authenticate } from './middleware/authenticate.js';
 import { authLimiter, globalLimiter, paymentLimiter } from './middleware/rateLimiters.js';
 import { serviceProxy } from './proxy/serviceProxy.js';
 import { bffRoutes, systemRoutes } from './routes/gatewayRoutes.js';
+import { closeStation } from './lib/stationPython.js';
+import { stationRoutes } from './routes/stationRoutes.js';
 
 /**
  * API Gateway: cadena de responsabilidad de middlewares que se aplica a
@@ -44,6 +46,7 @@ app.use(['/api/auth/login', '/api/auth/registro', '/api/auth/olvide-contrasena',
 app.use('/api/pagos', paymentLimiter);
 
 app.use('/api/bff', bffRoutes);
+app.use('/api/estacion', stationRoutes);
 app.use('/api/sistema', systemRoutes);
 
 for (const route of routeTable) {
@@ -58,4 +61,4 @@ for (const route of routeTable) {
 app.use(notFoundHandler());
 app.use(errorHandler(logger));
 
-startService(app, env.port, logger, () => eventBus.close());
+startService(app, env.port, logger, () => { closeStation(); return eventBus.close(); });

@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Box, CheckCircle2, Mail, Package, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react';
 import { Marker, Polyline } from 'react-leaflet';
 import { BaseMap, boundsOf, pinIcon } from '@/components/map/BaseMap';
 import { Button } from '@/components/ui/Button';
@@ -10,7 +10,8 @@ import { Card, CardBody } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Feedback';
 import { Field, Input, Textarea } from '@/components/ui/Input';
 import { Segmented } from '@/components/ui/Misc';
-import { newIdempotencyKey } from '@/lib/apiClient';
+import { api, errorMessage, newIdempotencyKey } from '@/lib/apiClient';
+import { StationPanel, StationDisplayView, type StationMeasurement, type StationReading, type StationDisplay } from '../components/StationPanel';
 import { cn } from '@/lib/cn';
 import { money } from '@/lib/format';
 import { useAuth } from '@/features/auth/hooks/AuthProvider';
@@ -25,13 +26,6 @@ import { useCotizar, useCrearPedido, useExtras } from '../hooks/usePedidos';
 import { nuevoPedidoSchema, type NuevoPedidoForm, type NuevoPedidoValues } from '../schemas/pedidoSchemas';
 
 const STEPS = ['Ruta', 'Paquete', 'Medio', 'Pago'];
-
-const PRESETS = [
-  { label: 'Sobre', peso: 0.3, dims: [30, 22, 2] },
-  { label: 'Caja chica', peso: 1.5, dims: [25, 18, 10] },
-  { label: 'Caja mediana', peso: 6, dims: [40, 30, 25] },
-  { label: 'Caja grande', peso: 20, dims: [60, 45, 40] },
-];
 
 function toQuoteInput(values: NuevoPedidoValues): CotizacionInput {
   const strip = ({ nombre: _nombre, ...rest }: NuevoPedidoValues['origen']) => rest;
@@ -61,14 +55,24 @@ export function NuevoPedidoPage() {
   const { data: extras = [] } = useExtras();
   const cotizar = useCotizar();
   const crear = useCrearPedido();
+  const [reading, setReading] = useState<StationReading | null>(null);
+  const [measurement, setMeasurement] = useState<StationMeasurement | null>(null);
+  const [appliedId, setAppliedId] = useState<string | null>(null);
+  const [measuring, setMeasuring] = useState(false);
+  const [configuring, setConfiguring] = useState(false);
+  const [manualMode, setManualMode] = useState(false);
+  const manualRef = useRef(false);
+  const [stationQuotePending, setStationQuotePending] = useState(false);
+  const [stationError, setStationError] = useState<string | null>(null);
+  const [display, setDisplay] = useState<StationDisplay | null>(null);
 
   const form = useForm<NuevoPedidoForm, unknown, NuevoPedidoValues>({
     resolver: zodResolver(nuevoPedidoSchema),
     defaultValues: {
-      pesoKg: 1.5,
-      largoCm: 25,
-      anchoCm: 18,
-      altoCm: 10,
+      pesoKg: 0,
+      largoCm: 0,
+      anchoCm: 0,
+      altoCm: 0,
       fragil: false,
       urgencia: 'NORMAL',
       horasLimite: 3,
@@ -82,6 +86,52 @@ export function NuevoPedidoPage() {
   const origen = form.watch('origen');
   const destino = form.watch('destino');
   const selectedExtras = form.watch('extras');
+  const currentPackage = form.watch(['pesoKg', 'largoCm', 'anchoCm', 'altoCm']);
+  const matchesMeasurement = !!measurement && appliedId === measurement.id &&
+    currentPackage.every((value, i) => Number(value) === [measurement.pesoKg, measurement.largoCm, measurement.anchoCm, measurement.altoCm][i]);
+
+  const { setValue } = form;
+  const editPackage = () => {
+    manualRef.current = true;
+    setManualMode(true); setMeasuring(false);
+    setMeasurement(null); setAppliedId(null); setReading(null); setStationError(null);
+  };
+  const resumeSensors = () => {
+    manualRef.current = false;
+    setManualMode(false); setStationError(null);
+  };
+  useEffect(() => {
+    if (step !== 1 || stationQuotePending || cotizar.isPending || configuring || manualMode) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const controller = new AbortController();
+    setReading(null); setMeasurement(null); setAppliedId(null); setDisplay(null); setMeasuring(true);
+    const receive = async () => {
+      if (!active || manualRef.current) return;
+      try {
+        const { data } = await api.post<StationReading>('/estacion/medir', {}, { signal: controller.signal });
+        if (!active || manualRef.current) return;
+        setReading(data);
+        if (data.completa === false) {
+          setMeasurement(null); setAppliedId(null); setStationError(data.estadoMedidas);
+          setValue('pesoKg', data.pesoKg, { shouldDirty: true });
+          for (const key of ['largoCm', 'anchoCm', 'altoCm'] as const) setValue(key, 0);
+          return;
+        }
+        setMeasurement(data); setAppliedId(data.id); setStationError(null);
+        for (const key of ['pesoKg', 'largoCm', 'anchoCm', 'altoCm'] as const) {
+          setValue(key, data[key], { shouldValidate: true, shouldDirty: true });
+        }
+      } catch (error) {
+        if (active && !manualRef.current) { setStationError(errorMessage(error)); setReading(null); setMeasurement(null); setAppliedId(null);
+          for (const key of ['pesoKg', 'largoCm', 'anchoCm', 'altoCm'] as const) setValue(key, 0); }
+      } finally {
+        if (active) { setMeasuring(false); timer = setTimeout(receive, 500); }
+      }
+    };
+    void receive();
+    return () => { active = false; controller.abort(); clearTimeout(timer); };
+  }, [step, setValue, stationQuotePending, cotizar.isPending, configuring, manualMode]);
 
   const previewBounds = useMemo(
     () => boundsOf([origen, destino].filter(Boolean).map((p) => [p!.lat, p!.lng] as [number, number])),
@@ -89,10 +139,25 @@ export function NuevoPedidoPage() {
   );
 
   const next = async () => {
+    if (step === 1 && ((!manualMode && !matchesMeasurement) || configuring)) {
+      setStationError('Espera una medición válida de la báscula y las dos cámaras');
+      return;
+    }
     if (step === 0 && (await form.trigger(['origen', 'destino']))) setStep(1);
     if (step === 1 && (await form.trigger())) {
       await form.handleSubmit(async (values) => {
-        const result = await cotizar.mutateAsync(toQuoteInput(values));
+        setDisplay(null); setStationError(null);
+        let result: Cotizacion;
+        if (manualMode || (matchesMeasurement && measurement)) {
+          setStationQuotePending(true);
+          try {
+            const response = await api.post<{ cotizacion: Cotizacion; pantalla: StationDisplay | null; errorPantalla: string | null }>('/estacion/cotizar', {
+              modo: manualMode ? 'manual' : 'sensores', medicionId: measurement?.id, cotizacion: toQuoteInput(values),
+            });
+            result = response.data.cotizacion; setDisplay(response.data.pantalla); setStationError(response.data.errorPantalla);
+          } catch (error) { setStationError(errorMessage(error)); return; }
+          finally { setStationQuotePending(false); }
+        } else { result = await cotizar.mutateAsync(toQuoteInput(values)); }
         setCotizacion(result);
         setMedio(null);
         setStep(2);
@@ -163,41 +228,25 @@ export function NuevoPedidoPage() {
       {step === 1 && (
         <Card>
           <CardBody className="space-y-5">
-            <div>
-              <p className="mb-2 text-xs font-semibold text-slate-600">Tamaño rápido</p>
-              <div className="grid grid-cols-4 gap-2">
-                {PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => {
-                      form.setValue('pesoKg', preset.peso);
-                      form.setValue('largoCm', preset.dims[0]);
-                      form.setValue('anchoCm', preset.dims[1]);
-                      form.setValue('altoCm', preset.dims[2]);
-                    }}
-                    className="flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-semibold text-slate-600 hover:border-brand-300 hover:text-brand-600"
-                  >
-                    {preset.peso < 1 ? <Mail className="h-4 w-4" /> : preset.peso < 10 ? <Package className="h-4 w-4" /> : <Box className="h-4 w-4" />}
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <p>{manualMode ? 'Prueba manual: se usarán los valores que escribas.' : 'Lectura automática. Edita un campo para hacer una prueba manual.'}</p>
+              {manualMode && <button type="button" onClick={resumeSensors} className="font-semibold text-teal-700 underline">Volver a sensores</button>}
             </div>
             <div className="grid grid-cols-4 gap-2">
               <Field label="Peso kg" error={errors.pesoKg?.message}>
-                <Input type="number" step="0.1" {...form.register('pesoKg')} />
+                <Input type="number" step="0.001" {...form.register('pesoKg', { onChange: editPackage })} />
               </Field>
               <Field label="Largo cm" error={errors.largoCm?.message}>
-                <Input type="number" {...form.register('largoCm')} />
+                <Input type="number" step="0.1" {...form.register('largoCm', { onChange: editPackage })} />
               </Field>
               <Field label="Ancho cm" error={errors.anchoCm?.message}>
-                <Input type="number" {...form.register('anchoCm')} />
+                <Input type="number" step="0.1" {...form.register('anchoCm', { onChange: editPackage })} />
               </Field>
               <Field label="Alto cm" error={errors.altoCm?.message}>
-                <Input type="number" {...form.register('altoCm')} />
+                <Input type="number" step="0.1" {...form.register('altoCm', { onChange: editPackage })} />
               </Field>
             </div>
+            <StationPanel measurement={reading} loading={measuring} error={stationError} onConfigBusy={setConfiguring} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Urgencia">
                 <Controller
@@ -279,6 +328,8 @@ export function NuevoPedidoPage() {
 
       {step === 2 && cotizacion && (
         <div className="space-y-4">
+          {display && <StationDisplayView display={display} />}
+          {stationError && <Notice tone="warning">{stationError}</Notice>}
           {cotizacion.ruta.estimada && (
             <Notice tone="warning">El proveedor de mapas no responde: la ruta y los tiempos son una estimación. Tu envío no se detiene.</Notice>
           )}
@@ -335,7 +386,7 @@ export function NuevoPedidoPage() {
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
-          <Button size="lg" className="flex-1" onClick={() => void next()} loading={cotizar.isPending || crear.isPending}>
+          <Button size="lg" className="flex-1" onClick={() => void next()} disabled={step === 1 && (configuring || (!manualMode && (measuring || !matchesMeasurement)))} loading={cotizar.isPending || crear.isPending || stationQuotePending}>
             {step === 0 && 'Continuar'}
             {step === 1 && 'Cotizar con IA'}
             {step === 2 && `Confirmar ${opcionElegida ? money(opcionElegida.precio.total) : ''}`}

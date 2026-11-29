@@ -1,0 +1,1 @@
+carton-lateral-captura.png es el recorte de la vista lateral aportada por el usuario el 26/11/2026. Se conserva solo como prueba de regresión del detector; la captura de cámaras durante el uso normal no se almacena. No contiene un contorno superpuesto. Las variaciones de brillo/sombra del test son sintéticas y no sustituyen comprobar las webcams en vivo.\n
