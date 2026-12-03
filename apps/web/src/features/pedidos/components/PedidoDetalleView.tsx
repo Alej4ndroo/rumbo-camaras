@@ -44,7 +44,7 @@ export function PedidoDetalleView({ pedido, rol }: { pedido: PedidoPanel; rol: '
               className="h-80 rounded-none"
             />
             {pedido.estado === 'EN_CAMINO' && posicion && (
-              <div className="absolute inset-x-3 bottom-3 z-[500] flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-pop backdrop-blur">
+              <div className="absolute inset-x-3 bottom-3 z-[500] flex items-center gap-3 rounded-lg bg-white/95 p-3 shadow-pop backdrop-blur">
                 <span className="relative flex h-3 w-3">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-75" />
                   <span className="relative inline-flex h-3 w-3 rounded-full bg-brand-500" />
@@ -56,7 +56,7 @@ export function PedidoDetalleView({ pedido, rol }: { pedido: PedidoPanel; rol: '
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-extrabold text-ink-900">{Math.max(1, Math.ceil(posicion.etaSeg / 60))} min</p>
+                  <p className="text-lg font-semibold text-ink-900">{Math.max(1, Math.ceil(posicion.etaSeg / 60))} min</p>
                   <p className="text-[10px] text-slate-500">simulado</p>
                 </div>
               </div>
@@ -114,12 +114,12 @@ export function PedidoDetalleView({ pedido, rol }: { pedido: PedidoPanel; rol: '
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-mono text-xs font-bold text-slate-500">{pedido.folio}</p>
-                <p className="mt-1 text-2xl font-extrabold text-ink-900">{money(pedido.total)}</p>
+                <p className="mt-1 text-2xl font-semibold text-ink-900">{money(pedido.total)}</p>
               </div>
               <StatusBadge status={pedido.estado} />
             </div>
-            <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm">
+            <div className="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white shadow-sm">
                 <MedioIcon medio={medio} className="h-6 w-6" />
               </span>
               <div className="text-sm">
@@ -214,7 +214,7 @@ export function PedidoDetalleView({ pedido, rol }: { pedido: PedidoPanel; rol: '
               <span>IVA</span>
               <span>{money(pedido.precio.iva)}</span>
             </div>
-            <div className="flex justify-between border-t border-slate-100 pt-2 font-extrabold text-ink-900">
+            <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-ink-900">
               <span>Total</span>
               <span>{money(pedido.total)}</span>
             </div>

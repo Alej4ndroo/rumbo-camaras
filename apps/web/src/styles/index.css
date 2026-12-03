@@ -1,82 +1,98 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
 
-/* Paleta de Rumbo: tinta profunda + naranja "ruta" + índigo. */
+/* Rumbo: papel, tinta y el naranja de las etiquetas de envío. */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
-  --color-ink-950: #070b16;
-  --color-ink-900: #0b1020;
-  --color-ink-800: #141b31;
-  --color-ink-700: #1e2742;
-  --color-ink-600: #2b3657;
-
-  --color-brand-50: #fff3ed;
-  --color-brand-100: #ffe3d4;
-  --color-brand-200: #ffc4a8;
-  --color-brand-400: #ff7f4d;
-  --color-brand-500: #ff5a1f;
-  --color-brand-600: #ea4210;
-  --color-brand-700: #c2320c;
-
-  --color-accent-50: #eef2ff;
-  --color-accent-100: #e0e7ff;
-  --color-accent-500: #6366f1;
-  --color-accent-600: #4f46e5;
-
-  --color-surface: #f4f6fb;
-
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
-  --shadow-pop: 0 20px 50px -20px rgb(15 23 42 / 0.35);
-
-  --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
-  --animate-fade-up: fade-up 0.35s ease-out both;
-
+  --font-sans: 'IBM Plex Sans', Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, ui-monospace, monospace;
+  --color-ink-950: #13232b;
+  --color-ink-900: #1b303b;
+  --color-ink-800: #243e4a;
+  --color-ink-700: #33515e;
+  --color-ink-600: #486775;
+  --color-brand-50: #fcf2eb;
+  --color-brand-100: #f8e2d4;
+  --color-brand-200: #edc0a6;
+  --color-brand-300: #df9972;
+  --color-brand-400: #cf6e43;
+  --color-brand-500: #c4532b;
+  --color-brand-600: #ad4220;
+  --color-brand-700: #8d351c;
+  --color-accent-50: #edf3f2;
+  --color-accent-100: #dce8e5;
+  --color-accent-500: #466e67;
+  --color-accent-600: #345b55;
+  --color-slate-50: #f7f7f3;
+  --color-slate-100: #eeefea;
+  --color-slate-200: #daddd5;
+  --color-slate-300: #c0c6bf;
+  --color-slate-400: #7b8889;
+  --color-slate-500: #627174;
+  --color-slate-600: #4a5d62;
+  --color-slate-700: #354950;
+  --color-slate-800: #253c45;
+  --color-slate-900: #1b303b;
+  --color-surface: #f2f1eb;
+  --shadow-card: 0 1px 0 #13232b08;
+  --shadow-pop: 0 12px 30px -10px #13232b30;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  --animate-fade-up: fade-up 0.18s ease-out both;
   @keyframes pulse-ring {
     0% { transform: scale(0.6); opacity: 0.8; }
     100% { transform: scale(2.2); opacity: 0; }
   }
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(3px); }
     to { opacity: 1; transform: translateY(0); }
   }
 }
 
-html, body, #root {
-  height: 100%;
-}
-
+html, body, #root { min-height: 100%; height: 100%; }
 body {
   @apply bg-surface text-slate-800 antialiased;
-  font-feature-settings: 'cv11', 'ss01';
+  font-feature-settings: 'ss01';
+}
+::selection { @apply bg-brand-200 text-ink-900; }
+
+@layer base {
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 3px; }
+  input[type=number] { font-variant-numeric: tabular-nums; }
+  summary { list-style-position: outside; margin-left: 1rem; }
+  table { font-variant-numeric: tabular-nums; }
+  thead { background: var(--color-slate-100); color: var(--color-slate-600); }
+  th { font-weight: 600; letter-spacing: .05em; white-space: nowrap; border-bottom: 1px solid var(--color-slate-200); }
+  tbody tr { transition: background-color .15s; }
+  tbody tr:hover { background-color: var(--color-slate-50); }
 }
 
-::selection {
-  @apply bg-brand-200 text-ink-900;
+@layer components {
+  .rumbo-card { @apply rounded-md border border-slate-200 bg-white; }
+  .section-label { @apply font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500; }
+  .page-heading { @apply mb-6 flex flex-col gap-3 border-b border-slate-300 pb-5 sm:flex-row sm:items-end sm:justify-between; }
+  .section-heading { @apply mb-3 flex items-center justify-between gap-3 border-b border-slate-300 pb-3; }
+  .order-row { @apply flex items-center gap-3 rounded-md border border-slate-200 bg-white p-4 transition-colors hover:border-slate-400; }
+  .form-section { @apply flex items-center justify-between gap-3 border-b border-slate-200 pb-3; }
+  .app-tab { @apply flex items-center gap-2 border-b-2 border-transparent px-4 py-5 text-sm font-medium text-slate-500 transition-colors hover:text-ink-900; }
+  .app-tab-active { @apply border-brand-500 text-ink-900; }
+  .measurement-fields { @apply grid grid-cols-2 gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 sm:grid-cols-4; }
+  .measurement-fields input { @apply font-mono text-xl font-medium text-ink-900; }
+  .step-item { @apply flex min-w-0 flex-1 items-center gap-2 border-b-2 border-slate-200 pb-3 text-slate-500; }
+  .step-item-current { @apply border-brand-500 text-brand-600; }
+  .step-item-done { @apply border-ink-900 text-ink-900; }
+  .auth-parcel { border: 1px solid #ffffff35; transform: rotate(-3deg); }
 }
 
-.leaflet-container {
-  font-family: var(--font-sans);
-  border-radius: inherit;
-  background: #e8ecf3;
-}
-
-.leaflet-div-icon.rumbo-marker {
-  background: transparent;
-  border: none;
-}
-
-.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-.scrollbar-thin::-webkit-scrollbar-thumb { background: rgb(148 163 184 / 0.5); border-radius: 999px; }
-
-/* Usado por los marcadores de Leaflet (HTML inyectado, fuera de Tailwind). */
+.leaflet-container { font-family: var(--font-sans); border-radius: inherit; background: #e7e9e1; }
+.leaflet-div-icon.rumbo-marker { background: transparent; border: none; }
+.leaflet-tile-pane { filter: saturate(.65) contrast(.95) brightness(1.03); }
+.scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #9aa8a766; border-radius: 4px; }
 @keyframes pulse-ring {
-  0% { transform: scale(0.6); opacity: 0.8; }
+  0% { transform: scale(.6); opacity: .8; }
   100% { transform: scale(2.2); opacity: 0; }
 }
-
-/* Teselas OSM un poco desaturadas para que destaquen rutas y marcadores. */
-.leaflet-tile-pane {
-  filter: saturate(0.7) contrast(0.95) brightness(1.03);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }

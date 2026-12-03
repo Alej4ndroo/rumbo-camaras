@@ -3,13 +3,13 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const variants = {
-  primary: 'bg-brand-500 text-white hover:bg-brand-600 shadow-sm shadow-brand-500/30',
+  primary: 'bg-brand-500 text-white hover:bg-brand-600',
   dark: 'bg-ink-900 text-white hover:bg-ink-700',
   secondary: 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300',
   ghost: 'text-slate-600 hover:bg-slate-100',
   danger: 'bg-rose-600 text-white hover:bg-rose-700',
   success: 'bg-emerald-600 text-white hover:bg-emerald-700',
-  accent: 'bg-accent-600 text-white hover:bg-accent-500 shadow-sm shadow-accent-500/30',
+  accent: 'bg-accent-600 text-white hover:bg-accent-500',
 };
 
 const sizes = {
@@ -31,7 +31,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center rounded-xl font-semibold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
+        'inline-flex items-center justify-center rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
         variants[variant],
         sizes[size],
         className,

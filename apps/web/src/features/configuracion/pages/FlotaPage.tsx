@@ -34,7 +34,7 @@ export function FlotaPage() {
   if (isLoading) return <PageLoader />;
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Flota de repartidores" subtitle="Cambia el medio, la base o el turno; el algoritmo genético usa estos datos en la siguiente corrida." />
+      <PageHeader title="Flota de repartidores" subtitle="Repartidores, vehículos, bases y disponibilidad para nuevas entregas." />
       <Card className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-400">

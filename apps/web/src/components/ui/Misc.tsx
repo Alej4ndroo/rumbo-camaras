@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 export function Badge({ children, color, className }: { children: ReactNode; color?: string; className?: string }) {
   return (
     <span
-      className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold', !color && 'bg-slate-100 text-slate-600', className)}
+      className={cn('inline-flex items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-bold', !color && 'bg-slate-100 text-slate-600', className)}
       style={color ? { backgroundColor: `${color}1A`, color } : undefined}
     >
       {children}
@@ -18,7 +18,7 @@ export function StatCard({
   value,
   hint,
   icon,
-  tone = '#FF5A1F',
+  tone = '#C4532B',
 }: {
   label: string;
   value: ReactNode;
@@ -27,17 +27,16 @@ export function StatCard({
   tone?: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card">
-      <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-10" style={{ backgroundColor: tone }} />
+    <div className="border-t-2 border-ink-900 bg-white px-4 py-4">
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold text-slate-500">{label}</p>
         {icon && (
-          <span className="rounded-lg p-1.5" style={{ backgroundColor: `${tone}1A`, color: tone }}>
+          <span className="text-slate-400" style={{ color: tone }}>
             {icon}
           </span>
         )}
       </div>
-      <p className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">{value}</p>
+      <p className="mt-3 font-mono text-3xl font-medium tracking-tight text-ink-900">{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
@@ -64,10 +63,10 @@ export function Toggle({ checked, onChange, disabled, label }: { checked: boolea
 
 export function PageHeader({ title, subtitle, actions, eyebrow }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="page-heading">
       <div>
-        {eyebrow && <p className="mb-1 text-xs font-bold uppercase tracking-wider text-brand-500">{eyebrow}</p>}
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink-900">{title}</h1>
+        {eyebrow && <p className="section-label mb-2">{eyebrow}</p>}
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-ink-900">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-sm text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -86,7 +85,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   return (
     <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
       <div
-        className={cn('max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-pop animate-fade-up sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
+        className={cn('max-h-[92vh] w-full overflow-y-auto rounded-t-lg bg-white shadow-pop animate-fade-up sm:rounded-lg', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
@@ -103,7 +102,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (value: T) => void; options: Array<{ value: T; label: ReactNode }> }) {
   return (
-    <div className="inline-flex rounded-xl bg-slate-100 p-1">
+    <div className="inline-flex flex-wrap gap-1 rounded-sm border border-slate-300 bg-white p-1">
       {options.map((option) => (
         <button
           key={option.value}
@@ -111,7 +110,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
           onClick={() => onChange(option.value)}
           className={cn(
             'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
-            value === option.value ? 'bg-white text-ink-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
+            value === option.value ? 'bg-ink-900 text-white' : 'text-slate-600 hover:bg-slate-100',
           )}
         >
           {option.label}

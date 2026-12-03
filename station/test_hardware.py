@@ -111,6 +111,56 @@ class HardwareTests(unittest.TestCase):
             self.hw.display({"medicion": measurement, "medio": None})
             self.assertTrue(port.writes[-1].endswith(b",SIN_OPCION\n"))
 
+    def test_live_measurement_preserves_confirmed_vehicle_for_same_package(self):
+        port = FakePort()
+        with patch.object(self.hw, "connect", return_value=port):
+            measured = self.hw.measure({"sesion": "a"})
+            self.hw.display({"medicion": measured, "medio": "motocicleta"})
+            again = self.hw.measure({"sesion": "a"})
+        self.assertTrue(again["pantalla"]["confirmado"])
+        self.assertTrue(port.writes[-1].endswith(b",motocicleta\n"))
+        self.assertEqual(again["pantalla"]["lineas"], ["RECOMENDADO:", "MOTOCICLETA"])
+
+    def test_missing_camera_frames_preserve_display_but_do_not_invent_api_dimensions(self):
+        port = FakePort()
+        with patch.object(self.hw, "connect", return_value=port):
+            measured = self.hw.measure({"sesion": "a"})
+            self.hw.display({"medicion": measured, "medio": "bicicleta"})
+            self.hw.frames.clear()
+            partial = self.hw.measure({"sesion": "a"})
+        self.assertFalse(partial["completa"])
+        self.assertNotIn("largoCm", partial)
+        self.assertEqual(partial["pantalla"]["lineas"][1], "BICICLETA")
+        self.assertTrue(port.writes[-1].endswith(b",bicicleta\n"))
+
+    def test_changed_removed_unstable_or_resized_package_clears_vehicle(self):
+        reference = {"pesoKg": 1, "largoCm": 20, "anchoCm": 10, "altoCm": 5}
+        for weight, stable, dims in [(1.2, True, None), (0, True, None), (1, False, None),
+                                     (1, True, {"largoCm": 30, "anchoCm": 10, "altoCm": 5})]:
+            port = FakePort()
+            with patch.object(self.hw, "connect", return_value=port):
+                self.hw.display({"medicion": reference, "medio": "motocicleta"})
+                self.hw.display_reading(weight, stable, dims)
+            self.assertIsNone(self.hw.recommendation)
+            if dims:
+                self.assertTrue(port.writes[-1].endswith(b",PENDIENTE\n"))
+            else:
+                self.weight_sender.assert_called_with(weight, stable)
+
+    def test_expired_quote_and_failed_delivery_cannot_set_vehicle(self):
+        reference = {"pesoKg": 1, "largoCm": 20, "anchoCm": 10, "altoCm": 5}
+        port = FakePort()
+        with patch.object(self.hw, "connect", return_value=port):
+            self.hw.display({"medicion": reference, "medio": "motocicleta"})
+            self.hw.recommendation["created"] -= 901
+            self.hw.display_reading(1, True, reference)
+        self.assertIsNone(self.hw.recommendation)
+        self.assertTrue(port.writes[-1].endswith(b",PENDIENTE\n"))
+        with patch.object(self.hw, "send", side_effect=ValueError("No ACK")):
+            with self.assertRaises(ValueError):
+                self.hw.display({"medicion": reference, "medio": "dron"})
+        self.assertIsNone(self.hw.recommendation)
+
     def test_live_weight_usb_packet_including_zero_negative_and_unstable(self):
         port = FakePort()
         with patch.object(self.hw, "connect", return_value=port):
@@ -168,6 +218,21 @@ class HardwareTests(unittest.TestCase):
         self.hw.config["tara"] = None
         with self.assertRaisesRegex(ValueError, "Calibra"):
             self.hw.measure({"sesion": "a"})
+    def test_unstable_tare_keeps_previous_calibration(self):
+        previous = copy.deepcopy(self.hw.config)
+        with patch.object(self.hw, "samples", return_value=[100000, 121000] * 8):
+            with self.assertRaisesRegex(ValueError, "quieta"):
+                self.hw.control({"comando": "tara"})
+        self.assertEqual(self.hw.config, previous)
+
+    def test_negative_weight_reports_zero_adjustment_and_still_reaches_display(self):
+        with patch.object(self.hw, "samples", return_value=[58000] * 15):
+            result = self.hw.measure({"sesion": "a"})
+        self.assertEqual(result["pesoKg"], -1)
+        self.assertFalse(result["completa"])
+        self.assertIn("realiza la tara", result["estadoMedidas"])
+        self.weight_sender.assert_called_with(-1, True)
+
     def test_tare_then_known_mass_calculates_factor(self):
         with patch.object(self.hw, "samples", return_value=[100000]*15):
             self.hw.control({"comando": "tara"})
@@ -178,6 +243,7 @@ class HardwareTests(unittest.TestCase):
     def test_com_change_preserves_scale_and_camera_calibration(self, _ports):
         calibration = dict(self.hw.config["camaras"])
         expected_tare = self.hw.config["tara"]
+        expected_factor = self.hw.config["cuentasPorKg"]
         expected_factor = self.hw.config["cuentasPorKg"]
         self.hw.control({"comando": "puerto", "puerto": "COM3"})
         self.assertEqual(self.hw.config["tara"], expected_tare)
@@ -195,6 +261,14 @@ class HardwareTests(unittest.TestCase):
             self.hw.connect()
         self.assertEqual(self.hw.config["puerto"], "COM3")
         self.assertEqual(self.hw.config["cuentasPorKg"], previous_factor)
+
+    def test_upload_lock_prevents_polling_from_claiming_usb(self):
+        lock = self.path.with_name("firmware-upload.json")
+        lock.write_text(json.dumps({"expires": time.time() + 30}), encoding="utf-8")
+        with patch("serial.Serial") as factory:
+            with self.assertRaisesRegex(ValueError, "Actualizando"):
+                self.hw.connect()
+            factory.assert_not_called()
 
     def test_invalid_calibration_and_nan_are_rejected(self):
         for value in (0, -1, float("nan"), float("inf"), True, None):

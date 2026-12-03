@@ -57,7 +57,7 @@ export function PlacePicker({
       <span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span>
       <div
         className={cn(
-          'flex items-center gap-2.5 rounded-xl border bg-white px-3.5 transition focus-within:ring-4',
+          'flex items-center gap-2.5 rounded-md border bg-white px-3.5 transition focus-within:ring-4',
           error ? 'border-rose-400 focus-within:ring-rose-100' : 'border-slate-200 focus-within:border-brand-400 focus-within:ring-brand-100',
         )}
       >
@@ -82,7 +82,7 @@ export function PlacePicker({
       {value && !open && <p className="mt-1 truncate text-xs text-slate-500">{value.direccion}</p>}
       {error && <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>}
       {open && (
-        <div className="absolute z-[700] mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-pop scrollbar-thin">
+        <div className="absolute z-[700] mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-slate-200 bg-white py-1 shadow-pop scrollbar-thin">
           {isLoading && <p className="px-4 py-3 text-sm text-slate-400">Cargando catálogo…</p>}
           {!isLoading && results.length === 0 && <p className="px-4 py-3 text-sm text-slate-400">Sin coincidencias en Morelia</p>}
           {results.map((lugar) => (

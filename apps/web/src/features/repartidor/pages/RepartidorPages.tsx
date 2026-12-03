@@ -64,7 +64,7 @@ export function RepartidorInicioPage() {
       {perfil && (
         <Card>
           <CardBody className="flex items-center gap-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}1A` }}>
+            <span className="flex h-12 w-12 items-center justify-center rounded-lg" style={{ backgroundColor: `${color}1A` }}>
               <MedioIcon medio={perfil.medioId} className="h-7 w-7" />
             </span>
             <div className="flex-1">
@@ -81,11 +81,11 @@ export function RepartidorInicioPage() {
         </Card>
       )}
 
-      <div>
-        <h1 className="text-xl font-extrabold text-ink-900">Mi ruta de hoy</h1>
+      <div className="page-heading">
+        <div><p className="section-label mb-2">Jornada de reparto</p><h1 className="text-[30px] font-semibold text-ink-900">Mi ruta de hoy</h1>
         <p className="flex items-center gap-1.5 text-xs text-slate-500">
           <Dna className="h-3.5 w-3.5 text-brand-500" /> Orden calculado por el algoritmo genético
-        </p>
+        </p></div>
       </div>
 
       {ruta.length > 0 && (
@@ -160,11 +160,11 @@ export function RepartidorHistorialPage() {
   if (isLoading) return <PageLoader />;
   return (
     <div className="space-y-4 animate-fade-up">
-      <h1 className="text-xl font-extrabold text-ink-900">Mis entregas</h1>
+      <div className="page-heading"><div><p className="section-label mb-2">Historial de reparto</p><h1 className="text-[30px] font-semibold tracking-tight text-ink-900">Mis entregas</h1></div></div>
       {data?.items.length === 0 && <EmptyState title="Aún no tienes entregas" />}
       <div className="space-y-2.5">
         {data?.items.map((pedido) => (
-          <Link key={pedido.folio} to={`/repartidor/entregas/${pedido.folio}`} className="flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card">
+          <Link key={pedido.folio} to={`/repartidor/entregas/${pedido.folio}`} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 ">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-bold text-slate-500">{pedido.folio}</span>

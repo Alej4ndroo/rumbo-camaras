@@ -32,10 +32,10 @@ export function MapaEnVivoPage() {
       <PageHeader
         eyebrow="Tiempo real"
         title="Mapa en vivo"
-        subtitle="Posición de cada repartidor en ruta (SSE) y tráfico por zona del proveedor de mapas simulado."
+        subtitle="Ubicación de los repartidores y condiciones de tráfico simulado por zona."
       />
       <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
-        <BaseMap className="h-[620px] shadow-card">
+        <BaseMap className="h-[620px] ">
           {trafico.data?.zonas
             .filter((zona) => zona.id !== 'periferia')
             .map((zona) => (
@@ -72,7 +72,7 @@ export function MapaEnVivoPage() {
           <CardBody className="space-y-3">
             {posiciones.length === 0 && <EmptyState title="Nadie en ruta" description="Cuando un repartidor marque «En camino» aparecerá aquí." />}
             {posiciones.map((posicion) => (
-              <Link key={posicion.folio} to={`/panel/pedidos/${posicion.folio}`} className="block rounded-xl border border-slate-100 p-3 hover:border-brand-200">
+              <Link key={posicion.folio} to={`/panel/pedidos/${posicion.folio}`} className="block rounded-md border border-slate-100 p-3 hover:border-brand-200">
                 <div className="flex items-center gap-2">
                   <MedioIcon medio={posicion.medioId} className="h-4 w-4" />
                   <span className="font-mono text-xs font-bold text-slate-600">{posicion.folio}</span>

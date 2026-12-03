@@ -70,7 +70,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6 animate-fade-up">
-      <PageHeader eyebrow="Últimos 14 días" title="Tablero de operación" subtitle="Una sola petición al BFF arma esta pantalla; si un módulo falla, el resto se sigue mostrando." />
+      <PageHeader eyebrow="Últimos 14 días" title="Tablero de operación" subtitle="Pedidos, ingresos y entregas de la operación en Morelia." />
 
       {!data?.estadisticas.ok && <ErrorState message="El servicio de estadísticas no responde; el resto del tablero sigue disponible." />}
 
@@ -78,7 +78,7 @@ export function DashboardPage() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard label="Pedidos hoy" value={k.pedidosHoy} hint={`${number(k.pedidosPeriodo)} en el periodo`} icon={<Package className="h-4 w-4" />} />
           <StatCard label="Ingresos del periodo" value={money(k.ingresosPeriodo)} hint={`hoy ${money(k.ingresosHoy)} · ticket ${money(k.ticketPromedio)}`} icon={<DollarSign className="h-4 w-4" />} tone="#10B981" />
-          <StatCard label="Entregas a tiempo" value={`${k.aTiempoPct}%`} hint={`${number(k.entregados)} entregados · ${k.canceladosPct}% cancelados`} icon={<CheckCircle2 className="h-4 w-4" />} tone="#6366F1" />
+          <StatCard label="Entregas a tiempo" value={`${k.aTiempoPct}%`} hint={`${number(k.entregados)} entregados · ${k.canceladosPct}% cancelados`} icon={<CheckCircle2 className="h-4 w-4" />} tone="#466E67" />
           <StatCard label="Tiempo promedio" value={`${Math.round(k.minutosPromedioEntrega)} min`} hint={`${number(k.kmTotales)} km recorridos`} icon={<Clock className="h-4 w-4" />} tone="#F59E0B" />
         </div>
       )}
@@ -91,17 +91,17 @@ export function DashboardPage() {
               <AreaChart data={stats?.serie ?? []} margin={{ left: 0, right: 8, top: 8 }}>
                 <defs>
                   <linearGradient id="ing" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#FF5A1F" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#FF5A1F" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#C4532B" stopOpacity={0.15} />
+                    <stop offset="100%" stopColor="#C4532B" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="#EEF2F7" vertical={false} />
                 <XAxis dataKey="fecha" tickFormatter={shortDate} tick={axis} tickLine={false} axisLine={false} />
                 <YAxis yAxisId="i" tick={axis} tickLine={false} axisLine={false} width={60} tickFormatter={(v) => `$${number(v)}`} />
                 <YAxis yAxisId="p" orientation="right" tick={axis} tickLine={false} axisLine={false} width={30} />
-                <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} labelFormatter={(v) => shortDate(String(v))} formatter={(v, n) => [n === 'ingresos' ? money(Number(v)) : String(v), n === 'ingresos' ? 'Ingresos' : 'Pedidos']} />
-                <Area yAxisId="i" type="monotone" dataKey="ingresos" stroke="#FF5A1F" strokeWidth={2.5} fill="url(#ing)" />
-                <Bar yAxisId="p" dataKey="pedidos" fill="#6366F1" opacity={0.35} radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={{ borderRadius: 4, fontSize: 12 }} labelFormatter={(v) => shortDate(String(v))} formatter={(v, n) => [n === 'ingresos' ? money(Number(v)) : String(v), n === 'ingresos' ? 'Ingresos' : 'Pedidos']} />
+                <Area yAxisId="i" type="monotone" dataKey="ingresos" stroke="#C4532B" strokeWidth={2.5} fill="url(#ing)" />
+                <Bar yAxisId="p" dataKey="pedidos" fill="#466E67" opacity={0.65} radius={[4, 4, 0, 0]} />
               </AreaChart>
             </ResponsiveContainer>
           </CardBody>
@@ -117,7 +117,7 @@ export function DashboardPage() {
                     <Cell key={item.estado} fill={STATUS_STYLE[item.estado]?.color ?? '#CBD5E1'} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(v, n) => [String(v), OrderStatusLabels[n as OrderStatus] ?? String(n)]} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                <Tooltip formatter={(v, n) => [String(v), OrderStatusLabels[n as OrderStatus] ?? String(n)]} contentStyle={{ borderRadius: 4, fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -159,7 +159,7 @@ export function DashboardPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={(stats?.porHora ?? []).map((v, h) => ({ h, v }))}>
                 <XAxis dataKey="h" tick={axis} tickLine={false} axisLine={false} interval={2} />
-                <Tooltip formatter={(v) => [String(v), 'pedidos']} labelFormatter={(h) => `${h}:00`} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                <Tooltip formatter={(v) => [String(v), 'pedidos']} labelFormatter={(h) => `${h}:00`} contentStyle={{ borderRadius: 4, fontSize: 12 }} />
                 <Bar dataKey="v" fill="#0B1020" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -169,23 +169,23 @@ export function DashboardPage() {
         <Card>
           <CardHeader title="Ahora mismo" />
           <CardBody className="space-y-3">
-            <Link to="/panel/asignacion" className="flex items-center gap-3 rounded-xl bg-amber-50 p-3">
+            <Link to="/panel/asignacion" className="flex items-center gap-3 rounded-md bg-amber-50 p-3">
               <Inbox className="h-5 w-5 text-amber-600" />
               <span className="flex-1 text-sm font-semibold text-amber-800">Pool por asignar</span>
               <strong className="text-lg text-amber-800">{data?.pool.data?.pool.length ?? '—'}</strong>
             </Link>
-            <Link to="/panel/mapa" className="flex items-center gap-3 rounded-xl bg-emerald-50 p-3">
+            <Link to="/panel/mapa" className="flex items-center gap-3 rounded-md bg-emerald-50 p-3">
               <Radio className="h-5 w-5 text-emerald-600" />
               <span className="flex-1 text-sm font-semibold text-emerald-800">En movimiento</span>
               <strong className="text-lg text-emerald-800">{data?.enRuta.data?.length ?? '—'}</strong>
             </Link>
-            <Link to="/panel/asignacion" className="flex items-center gap-3 rounded-xl bg-accent-50 p-3">
+            <Link to="/panel/asignacion" className="flex items-center gap-3 rounded-md bg-accent-50 p-3">
               <Route className="h-5 w-5 text-accent-600" />
               <span className="flex-1 text-sm font-semibold text-accent-600">Asignados en ruta</span>
               <strong className="text-lg text-accent-600">{data?.pool.data?.activos.length ?? '—'}</strong>
             </Link>
             {stats && (
-              <div className="flex items-center gap-3 rounded-xl bg-brand-50 p-3">
+              <div className="flex items-center gap-3 rounded-md bg-brand-50 p-3">
                 <Dna className="h-5 w-5 text-brand-600" />
                 <span className="flex-1 text-sm font-semibold text-brand-700">Ahorro del algoritmo genético</span>
                 <strong className="text-lg text-brand-700">{stats.optimizaciones.mejoraPromedioPct}%</strong>
@@ -196,11 +196,11 @@ export function DashboardPage() {
       </div>
 
       <Card>
-        <CardHeader title="Eventos recientes del bus" subtitle="Lo que escuchan cliente, repartidor, notificaciones, estadísticas e IA" />
+        <CardHeader title="Actividad reciente" subtitle="Últimos movimientos de pedidos, pagos y asignaciones" />
         <CardBody className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {data?.eventos.data?.length === 0 && <p className="text-sm text-slate-400">Aún no hay eventos; crea o paga un pedido.</p>}
           {data?.eventos.data?.map((evento) => (
-            <div key={evento.id} className="flex items-center gap-2 rounded-xl border border-slate-100 px-3 py-2 text-xs">
+            <div key={evento.id} className="flex items-center gap-2 rounded-md border border-slate-100 px-3 py-2 text-xs">
               <span className="h-2 w-2 rounded-full bg-brand-500" />
               <span className="font-semibold text-slate-700">{EVENT_LABEL[evento.type] ?? evento.type}</span>
               {evento.folio && <span className="font-mono text-slate-500">{evento.folio}</span>}

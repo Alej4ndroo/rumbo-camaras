@@ -31,7 +31,7 @@ export function StationSetup({ onBusy }: { onBusy: (busy: boolean) => void }) {
     return () => controller.abort();
   }, []);
   const button = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40';
-  return <details className="rounded-xl border border-slate-200 p-3 text-xs text-slate-700">
+  return <details className="rounded-md border border-slate-200 p-3 text-xs text-slate-700">
     <summary className="cursor-pointer font-semibold">Configurar estación y calibración</summary>
     <div className="mt-3 space-y-4">
       {status && <p>{status.modo === 'simulated' ? 'SIMULACIÓN' : 'Hardware real'} · Báscula {status.basculaCalibrada ? 'calibrada' : 'sin calibrar'} · Cámaras {status.camarasCalibradas ? 'calibradas' : 'sin calibrar'}</p>}

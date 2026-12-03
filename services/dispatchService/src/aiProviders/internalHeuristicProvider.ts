@@ -1,3 +1,4 @@
+import { DEMO_WEIGHT_LIMITS_KG as limits } from '@rumbo/shared/contracts';
 import type { PerfilMedio } from '../domain/dispatchTypes.js';
 import { prisma } from '../lib/infrastructure.js';
 import { getMedioStrategy } from '../strategies/medios/medioRegistry.js';
@@ -48,8 +49,8 @@ export class InternalHeuristicProvider implements AiProvider {
     }
     const razones: string[] = [];
     if (contexto.tramo.nivelTrafico > 0.55 && best.perfil.sensibilidadTrafico < 0.5) razones.push('tráfico alto');
-    if (contexto.paquete.pesoKg <= 3) razones.push('paquete pequeño');
-    if (contexto.paquete.pesoKg > 15) razones.push('paquete pesado');
+    if (contexto.paquete.pesoKg <= limits.bicicleta) razones.push('paquete pequeño');
+    if (contexto.paquete.pesoKg > limits.motocicleta) razones.push('paquete pesado');
     if (best.holgura < 20) razones.push('fecha límite ajustada');
     if (best.perfil.id === 'bicicleta') razones.push('trayecto corto y sin emisiones');
     if (best.perfil.id === 'dron') razones.push('vuelo directo sin tráfico');

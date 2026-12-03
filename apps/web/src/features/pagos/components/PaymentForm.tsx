@@ -60,7 +60,7 @@ export function PaymentForm({ folio, total, titular, onPaid }: { folio: string; 
 
   return (
     <form className="space-y-4" noValidate onSubmit={form.handleSubmit((values) => pay.mutate(values as unknown as z.output<typeof schema>))}>
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ink-900 via-ink-800 to-accent-600 p-5 text-white shadow-pop">
+      <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-ink-900 via-ink-800 to-accent-600 p-5 text-white shadow-pop">
         <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-brand-500/30 blur-2xl" />
         <div className="flex items-center justify-between">
           <CreditCard className="h-7 w-7 text-brand-400" />

@@ -24,7 +24,7 @@ export function BaseMap({
   bounds?: LatLngBoundsExpression | null;
 }) {
   return (
-    <div className={cn('relative overflow-hidden rounded-2xl', className)}>
+    <div className={cn('relative overflow-hidden rounded-lg', className)}>
       <MapContainer center={center} zoom={zoom} scrollWheelZoom className="h-full w-full" zoomControl={false} attributionControl>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

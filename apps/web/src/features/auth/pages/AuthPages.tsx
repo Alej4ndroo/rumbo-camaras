@@ -20,7 +20,7 @@ export function LoginPage() {
   const { errors } = form.formState;
 
   return (
-    <AuthLayout title="Entra a Rumbo" subtitle="Registra envíos, síguelos en vivo y administra tu flota.">
+    <AuthLayout title="Iniciar sesión" subtitle="Accede con tu correo y contraseña.">
       <form className="space-y-4" onSubmit={form.handleSubmit((values) => login.mutate(values))} noValidate>
         <Field label="Correo" error={errors.email?.message}>
           <Input type="email" autoComplete="email" placeholder="tu@correo.com" aria-invalid={!!errors.email} {...form.register('email')} />
@@ -39,14 +39,14 @@ export function LoginPage() {
       </form>
 
       <div className="mt-7">
-        <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">Cuentas de demostración</p>
+        <p className="mb-3 border-t border-slate-300 pt-5 font-mono text-[10px] uppercase tracking-wider text-slate-500">Cuentas de demostración</p>
         <div className="grid grid-cols-3 gap-2">
           {DEMO.map(({ label, icon: Icon, email, password }) => (
             <button
               key={label}
               type="button"
               onClick={() => login.mutate({ email, password })}
-              className="flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white py-3 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-600"
+              className="flex items-center justify-center gap-2 rounded-sm border border-slate-300 bg-transparent py-2.5 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-600"
             >
               <Icon className="h-4 w-4" />
               {label}
@@ -58,7 +58,7 @@ export function LoginPage() {
       <p className="mt-6 text-center text-sm text-slate-500">
         ¿No tienes cuenta?{' '}
         <Link to="/registro" className="font-semibold text-brand-600 hover:underline">
-          Crea una gratis
+          Crear cuenta
         </Link>
       </p>
     </AuthLayout>

@@ -14,8 +14,8 @@ export function MisPedidosPage() {
 
   return (
     <div className="space-y-4 animate-fade-up">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-extrabold text-ink-900">Mis envíos</h1>
+      <div className="page-heading">
+        <h1 className="text-[30px] font-semibold tracking-tight text-ink-900">Mis envíos</h1>
         <Link to="/app/nuevo">
           <Button size="sm">
             <PackagePlus className="h-4 w-4" /> Nuevo
@@ -35,7 +35,7 @@ export function MisPedidosPage() {
       />
       {error && <ErrorState message={(error as Error).message} onRetry={() => void refetch()} />}
       {isLoading && <Skeleton className="h-64" />}
-      {data && data.items.length === 0 && <EmptyState title="Nada por aquí" description="Cuando registres un envío aparecerá en esta lista." />}
+      {data && data.items.length === 0 && <EmptyState title="No hay envíos en esta lista" description="Cuando registres un envío aparecerá en esta lista." />}
       <div className={isFetching ? 'space-y-2.5 opacity-70' : 'space-y-2.5'}>
         {data?.items.map((pedido) => (
           <PedidoMiniCard key={pedido.folio} pedido={pedido} />

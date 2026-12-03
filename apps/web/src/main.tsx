@@ -26,7 +26,7 @@ createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
-      <Toaster position="top-center" richColors closeButton toastOptions={{ style: { fontFamily: 'Plus Jakarta Sans' } }} />
+      <Toaster position="top-center" richColors closeButton toastOptions={{ style: { fontFamily: 'var(--font-sans)' } }} />
     </QueryClientProvider>
   </StrictMode>,
 );

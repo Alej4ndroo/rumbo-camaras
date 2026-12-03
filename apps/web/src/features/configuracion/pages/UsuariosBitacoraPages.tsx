@@ -52,7 +52,7 @@ export function UsuariosPage() {
     <div className="animate-fade-up">
       <PageHeader
         title="Usuarios"
-        subtitle="Al crear un repartidor, el servicio de identidad publica un evento y el de despacho lo da de alta en la flota."
+        subtitle="Administra las cuentas, los roles y el acceso a Rumbo."
         actions={
           <Button onClick={() => setOpen(true)}>
             <UserPlus className="h-4 w-4" /> Nuevo usuario
@@ -158,7 +158,7 @@ export function BitacoraPage() {
     <div className="animate-fade-up">
       <PageHeader
         title="Bitácora de accesos"
-        subtitle="La escribe el API Gateway una sola vez para todo el sistema: escrituras, errores y lecturas sensibles."
+        subtitle="Registro de accesos, cambios y errores del sistema."
         actions={
           <label className="flex items-center gap-2 text-sm text-slate-600">
             Sólo errores <Toggle checked={soloErrores} onChange={(v) => { setSoloErrores(v); setPage(1); }} />

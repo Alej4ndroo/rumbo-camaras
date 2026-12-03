@@ -1,3 +1,4 @@
+import { DEMO_WEIGHT_LIMITS_KG as limits } from '@rumbo/shared/contracts';
 import { XMLBuilder, XMLParser } from 'fast-xml-parser';
 
 /**
@@ -38,19 +39,19 @@ export function suggestXml(xml: string): string {
   let reason: string;
 
   // Reglas de negocio "propietarias" del proveedor (distintas a RouteAI a propósito).
-  if (req.peso > 20 || req.volumen > 100) {
+  if (req.peso > limits.motocicleta || req.volumen > 100) {
     code = 'CAM';
     confidence = 0.93;
     reason = 'Carga voluminosa: requiere vehículo de carga';
-  } else if (req.peso <= 2 && req.volumen <= 6 && req.recta <= 10 && !req.fragil && req.prioridad !== 'NORMAL') {
+  } else if (req.peso <= limits.dron && req.volumen <= 6 && req.recta <= 10 && !req.fragil && req.prioridad !== 'NORMAL') {
     code = 'DR';
     confidence = 0.78;
     reason = 'Paquete ligero con prioridad: vuelo directo';
-  } else if (req.trafico >= 0.5 && req.peso <= 12) {
+  } else if (req.trafico >= 0.5 && req.peso <= limits.motocicleta) {
     code = 'MC';
     confidence = 0.7 + req.trafico * 0.2;
     reason = 'Tráfico alto y paquete pequeño';
-  } else if (req.distancia <= 4 && req.peso <= 5) {
+  } else if (req.distancia <= 4 && req.peso <= limits.bicicleta) {
     code = 'BC';
     confidence = 0.74;
     reason = 'Trayecto corto: la bicicleta es la opción más económica';

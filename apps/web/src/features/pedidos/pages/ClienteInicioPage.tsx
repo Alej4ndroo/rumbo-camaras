@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { ArrowRight, PackagePlus, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, PackagePlus, Package } from 'lucide-react';
 import { MedioIcon } from '@/components/map/MedioIcon';
-import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { api } from '@/lib/apiClient';
 import { money, relative, time } from '@/lib/format';
@@ -21,9 +20,9 @@ export function PedidoMiniCard({ pedido }: { pedido: PedidoApp }) {
   return (
     <Link
       to={`/app/pedidos/${pedido.folio}`}
-      className="flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200"
+      className="order-row"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${medioColor(pedido.medio)}1A` }}>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: `${medioColor(pedido.medio)}1A` }}>
         <MedioIcon medio={pedido.medio} className="h-6 w-6" />
       </span>
       <div className="min-w-0 flex-1">
@@ -57,35 +56,31 @@ export function ClienteInicioPage() {
 
   return (
     <div className="space-y-6 animate-fade-up">
-      <section className="relative overflow-hidden rounded-3xl bg-ink-900 p-6 text-white">
-        <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-brand-500/30 blur-3xl" />
-        <div className="absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-accent-500/30 blur-3xl" />
-        <p className="relative text-sm text-slate-300">Hola, {data?.usuario.nombre.split(' ')[0] ?? '…'}</p>
-        <h1 className="relative mt-1 text-2xl font-extrabold leading-tight">¿Qué enviamos hoy?</h1>
-        <p className="relative mt-1 flex items-center gap-1.5 text-xs text-slate-400">
-          <Sparkles className="h-3.5 w-3.5 text-brand-400" /> La IA te recomienda el medio ideal
-        </p>
-        <Link to="/app/nuevo" className="relative mt-5 inline-block">
-          <Button size="lg">
-            <PackagePlus className="h-5 w-5" /> Nuevo envío
-          </Button>
-        </Link>
-        <div className="relative mt-6 grid grid-cols-3 gap-2 text-center">
-          {[
-            ['Activos', activos.length],
-            ['Entregados', entregados],
-            ['Por pagar', resumen.PENDIENTE_PAGO ?? 0],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl bg-white/5 py-3">
-              <p className="text-xl font-extrabold">{value}</p>
-              <p className="text-[11px] text-slate-400">{label}</p>
-            </div>
-          ))}
+      <section className="grid border-y border-slate-300 lg:grid-cols-[1.4fr_1fr]">
+        <div className="py-7 pr-6 lg:py-9">
+          <p className="section-label">Portal de envíos / Morelia</p>
+          <h1 className="mt-3 text-[34px] font-medium leading-tight tracking-tight text-ink-900 sm:text-[42px]">Hola, {data?.usuario.nombre.split(' ')[0] ?? '…'}<span className="text-brand-500">.</span></h1>
+          <p className="mt-2 text-sm text-slate-600">Aquí empieza tu próximo envío.</p>
+          <div className="mt-7 grid max-w-lg grid-cols-3 divide-x divide-slate-300">
+            {[
+              ['En curso', activos.length],
+              ['Entregados', entregados],
+              ['Por pagar', resumen.PENDIENTE_PAGO ?? 0],
+            ].map(([label, value], i) => <div key={label} className={i === 0 ? 'pr-3' : 'px-4'}>
+              <p className="font-mono text-3xl font-medium text-ink-900">{isLoading ? '—' : value}</p>
+              <p className="mt-1 text-xs text-slate-500">{label}</p>
+            </div>)}
+          </div>
         </div>
+        <Link to="/app/nuevo" className="group my-5 flex flex-col justify-between rounded-md bg-ink-900 p-6 text-white transition-colors hover:bg-ink-800 lg:my-6">
+          <div className="flex items-start justify-between"><Package className="h-9 w-9 text-brand-300" strokeWidth={1.3} /><ArrowUpRight className="h-6 w-6 text-slate-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></div>
+          <div className="mt-6"><p className="text-xl font-medium">Preparar un envío</p><p className="mt-1 text-xs leading-relaxed text-slate-300">Origen, paquete y transporte.<br />Te acompañamos hasta la entrega.</p></div>
+          <span className="mt-5 flex items-center gap-2 border-t border-white/20 pt-3 text-xs font-medium text-brand-200"><PackagePlus className="h-4 w-4" /> Comenzar</span>
+        </Link>
       </section>
 
       <section>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="section-heading">
           <h2 className="font-bold text-ink-900">En curso</h2>
           <Link to="/app/pedidos" className="flex items-center gap-1 text-xs font-semibold text-brand-600">
             Ver todos <ArrowRight className="h-3.5 w-3.5" />
@@ -111,7 +106,7 @@ export function ClienteInicioPage() {
 
       {(data?.recientes.data?.items.length ?? 0) > 0 && (
         <section>
-          <h2 className="mb-3 font-bold text-ink-900">Entregados recientemente</h2>
+          <h2 className="section-heading font-semibold text-ink-900">Entregados recientemente</h2>
           <div className="space-y-2.5">
             {data!.recientes.data!.items.map((pedido) => (
               <PedidoMiniCard key={pedido.folio} pedido={pedido} />

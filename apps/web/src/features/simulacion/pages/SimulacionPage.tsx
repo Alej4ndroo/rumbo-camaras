@@ -139,7 +139,7 @@ export function SimulacionPage() {
             <GaRunPanel {...run} poblacion={params.poblacion} generaciones={params.generaciones} />
           ) : (
             <Card className="flex h-full min-h-96 flex-col items-center justify-center p-10 text-center">
-              <div className="rounded-3xl bg-brand-50 p-5 text-brand-500">
+              <div className="rounded-lg bg-brand-50 p-5 text-brand-500">
                 <FlaskConical className="h-10 w-10" />
               </div>
               <p className="mt-4 text-lg font-bold text-ink-900">Configura un escenario y presiona «Evolucionar»</p>

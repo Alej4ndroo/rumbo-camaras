@@ -1,3 +1,4 @@
+import { DEMO_WEIGHT_LIMITS_KG } from '@rumbo/shared/contracts';
 import { describe, expect, it } from 'vitest';
 import { quotePrice } from '../src/pricing/pricingBuilder.js';
 import { getMedioStrategy, hasCustomStrategy } from '../src/strategies/medios/medioRegistry.js';
@@ -67,5 +68,15 @@ describe('Precio con decoradores (extras)', () => {
   it('el seguro respeta su monto mínimo', () => {
     const price = quotePrice(['SEGURO'], catalog, { ...context, valorDeclarado: 100 });
     expect(price.lineas.at(-1)?.monto).toBe(15);
+  });
+});
+
+
+describe('Capacidades de la maqueta en kg reales', () => {
+  it.each(Object.entries(DEMO_WEIGHT_LIMITS_KG))('%s respeta el borde de %s kg', (medio, maximum) => {
+    const strategy = getMedioStrategy(medio);
+    const configuration = perfil(medio, { pesoMaxKg: maximum });
+    expect(strategy.evaluar({ ...paquete, pesoKg: maximum, volumenL: 0.4 }, tramo(), configuration).factible).toBe(true);
+    expect(strategy.evaluar({ ...paquete, pesoKg: maximum + 0.001, volumenL: 0.4 }, tramo(), configuration).factible).toBe(false);
   });
 });

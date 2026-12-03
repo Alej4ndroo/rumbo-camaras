@@ -4,6 +4,7 @@
  * Uso: npm run db:seed      (borra y vuelve a crear los datos demo)
  */
 import { randomUUID } from 'node:crypto';
+import { DEMO_WEIGHT_LIMITS_KG } from '@rumbo/shared/contracts';
 import bcrypt from 'bcryptjs';
 import { Redis } from 'ioredis';
 import '../packages/shared/src/config/loadEnv.js';
@@ -40,10 +41,10 @@ const round = (value: number, digits = 2) => Number(value.toFixed(digits));
 
 // ---------- Catálogos ----------
 const MEDIOS = [
-  { id: 'camioneta', nombre: 'Camioneta', descripcion: 'Carga grande y voluminosa; sufre con el tráfico.', icono: 'truck', color: '#6366F1', orden: 1, velocidadKmh: 28, sensibilidadTrafico: 1, costoBase: 55, costoPorKm: 9.5, costoPorKg: 1.2, costoOperativoKm: 6.5, pesoMaxKg: 800, volumenMaxL: 3000, distanciaMaxKm: 80, capacidadPaquetes: 10, emisionesGCO2Km: 210 },
-  { id: 'motocicleta', nombre: 'Motocicleta', descripcion: 'Rápida en tráfico, ideal para paquetes pequeños.', icono: 'motorbike', color: '#F97316', orden: 2, velocidadKmh: 34, sensibilidadTrafico: 0.35, costoBase: 32, costoPorKm: 6.5, costoPorKg: 2, costoOperativoKm: 3.2, pesoMaxKg: 15, volumenMaxL: 70, distanciaMaxKm: 35, capacidadPaquetes: 6, emisionesGCO2Km: 75 },
-  { id: 'bicicleta', nombre: 'Bicicleta', descripcion: 'Económica y sin emisiones para trayectos cortos.', icono: 'bicycle', color: '#22C55E', orden: 3, velocidadKmh: 16, sensibilidadTrafico: 0.1, costoBase: 22, costoPorKm: 5.5, costoPorKg: 3, costoOperativoKm: 1.6, pesoMaxKg: 8, volumenMaxL: 40, distanciaMaxKm: 9, capacidadPaquetes: 4, emisionesGCO2Km: 0 },
-  { id: 'dron', nombre: 'Dron', descripcion: 'Vuelo directo sin tráfico; sólo paquetes ligeros.', icono: 'drone', color: '#06B6D4', orden: 4, velocidadKmh: 55, sensibilidadTrafico: 0, costoBase: 70, costoPorKm: 12, costoPorKg: 15, costoOperativoKm: 4.5, pesoMaxKg: 2.5, volumenMaxL: 8, distanciaMaxKm: 14, capacidadPaquetes: 2, emisionesGCO2Km: 18 },
+  { id: 'camioneta', nombre: 'Camioneta', descripcion: 'Carga grande y voluminosa; sufre con el tráfico.', icono: 'truck', color: '#6366F1', orden: 1, velocidadKmh: 28, sensibilidadTrafico: 1, costoBase: 55, costoPorKm: 9.5, costoPorKg: 1.2, costoOperativoKm: 6.5, pesoMaxKg: DEMO_WEIGHT_LIMITS_KG.camioneta, volumenMaxL: 3000, distanciaMaxKm: 80, capacidadPaquetes: 10, emisionesGCO2Km: 210 },
+  { id: 'motocicleta', nombre: 'Motocicleta', descripcion: 'Rápida en tráfico, ideal para paquetes pequeños.', icono: 'motorbike', color: '#F97316', orden: 2, velocidadKmh: 34, sensibilidadTrafico: 0.35, costoBase: 32, costoPorKm: 6.5, costoPorKg: 2, costoOperativoKm: 3.2, pesoMaxKg: DEMO_WEIGHT_LIMITS_KG.motocicleta, volumenMaxL: 70, distanciaMaxKm: 35, capacidadPaquetes: 6, emisionesGCO2Km: 75 },
+  { id: 'bicicleta', nombre: 'Bicicleta', descripcion: 'Económica y sin emisiones para trayectos cortos.', icono: 'bicycle', color: '#22C55E', orden: 3, velocidadKmh: 16, sensibilidadTrafico: 0.1, costoBase: 22, costoPorKm: 5.5, costoPorKg: 3, costoOperativoKm: 1.6, pesoMaxKg: DEMO_WEIGHT_LIMITS_KG.bicicleta, volumenMaxL: 40, distanciaMaxKm: 9, capacidadPaquetes: 4, emisionesGCO2Km: 0 },
+  { id: 'dron', nombre: 'Dron', descripcion: 'Vuelo directo sin tráfico; sólo paquetes ligeros.', icono: 'drone', color: '#06B6D4', orden: 4, velocidadKmh: 55, sensibilidadTrafico: 0, costoBase: 70, costoPorKm: 12, costoPorKg: 15, costoOperativoKm: 4.5, pesoMaxKg: DEMO_WEIGHT_LIMITS_KG.dron, volumenMaxL: 8, distanciaMaxKm: 14, capacidadPaquetes: 2, emisionesGCO2Km: 18 },
 ];
 
 const EXTRAS = [

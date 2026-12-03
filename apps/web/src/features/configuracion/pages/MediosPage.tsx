@@ -90,7 +90,7 @@ export function MediosPage() {
     <div className="space-y-6 animate-fade-up">
       <PageHeader
         title="Medios, tarifas y extras"
-        subtitle="Costos y tiempos viven en la base de datos: cambiarlos no requiere tocar HTML, SQL ni el cobro."
+        subtitle="Configura la capacidad, los costos y la disponibilidad de cada transporte."
         actions={
           <Button onClick={() => setEditing({ medio: EMPTY_MEDIO, nuevo: true })}>
             <Plus className="h-4 w-4" /> Nuevo medio
@@ -102,7 +102,7 @@ export function MediosPage() {
           <Card key={medio.id} className={medio.activo ? '' : 'opacity-60'}>
             <CardBody className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: `${medio.color}1A` }}>
+                <span className="flex h-11 w-11 items-center justify-center rounded-md" style={{ backgroundColor: `${medio.color}1A` }}>
                   <MedioIcon medio={medio.id} color={medio.color} className="h-6 w-6" />
                 </span>
                 <div className="flex-1">
@@ -138,10 +138,10 @@ export function MediosPage() {
       </Notice>
 
       <Card>
-        <CardHeader title="Extras (patrón Decorator)" subtitle="Cada extra envuelve el precio anterior; se combinan en cualquier orden." />
+        <CardHeader title="Servicios adicionales" subtitle="Cargos opcionales que se agregan a la cotización." />
         <CardBody className="grid gap-3 md:grid-cols-3">
           {extras.map((item) => (
-            <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+            <div key={item.id} className="rounded-md border border-slate-200 p-4">
               <div className="flex items-center justify-between">
                 <p className="font-bold text-ink-900">{item.nombre}</p>
                 <Button size="sm" variant="ghost" onClick={() => setExtra(item)}>

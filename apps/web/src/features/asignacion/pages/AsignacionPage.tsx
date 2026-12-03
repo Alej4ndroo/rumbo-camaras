@@ -71,7 +71,7 @@ export function AsignacionPage() {
           <CardBody className="max-h-80 space-y-2 overflow-y-auto scrollbar-thin">
             {pool.data?.pool.length === 0 && <EmptyState title="Pool vacío" description="Todo lo pagado ya tiene repartidor." />}
             {pool.data?.pool.map((envio) => (
-              <div key={envio.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+              <div key={envio.id} className="flex items-center gap-3 rounded-md border border-slate-100 p-3">
                 <span className="font-mono text-xs font-bold text-slate-500">{envio.folio}</span>
                 <Badge color={URGENCIA_COLOR[envio.urgencia]}>{envio.urgencia.toLowerCase()}</Badge>
                 <span className="min-w-0 flex-1 truncate text-sm text-slate-700">{envio.destinoDireccion}</span>
@@ -90,7 +90,7 @@ export function AsignacionPage() {
         <div className="space-y-5">
           <Card>
             <CardBody className="flex items-center gap-4">
-              <div className="rounded-xl bg-accent-50 p-2.5 text-accent-600">
+              <div className="rounded-md bg-accent-50 p-2.5 text-accent-600">
                 <Timer className="h-5 w-5" />
               </div>
               <div className="flex-1">

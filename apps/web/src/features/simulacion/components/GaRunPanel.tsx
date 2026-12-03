@@ -42,7 +42,7 @@ export function GaRunPanel({
       )}
 
       <div className="overflow-hidden rounded-full bg-slate-200">
-        <div className="h-1.5 bg-gradient-to-r from-brand-500 to-accent-500 transition-all" style={{ width: `${status === 'terminado' ? 100 : progreso}%` }} />
+        <div className="h-1.5 bg-brand-500 transition-all" style={{ width: `${status === 'terminado' ? 100 : progreso}%` }} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">

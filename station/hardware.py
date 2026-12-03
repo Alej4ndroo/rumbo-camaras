@@ -62,6 +62,7 @@ class Hardware:
         self.serial_lock = threading.RLock()
         self.port = None
         self.frames = {}
+        self.recommendation = None
         self.config = {"puerto": "", "tara": None, "cuentasPorKg": None, "camaras": None}
         if self.path.exists():
             self.config.update(json.loads(self.path.read_text(encoding="utf-8-sig")))
@@ -103,6 +104,15 @@ class Hardware:
 
     def connect(self):
         import serial
+        maintenance = self.path.with_name("firmware-upload.json")
+        if maintenance.exists():
+            try:
+                until = float(json.loads(maintenance.read_text(encoding="utf-8"))["expires"])
+            except (OSError, ValueError, KeyError, TypeError):
+                until = 0
+            if time.time() < until:
+                self.close()
+                raise ValueError("Actualizando la pantalla del Arduino. La lectura se reanudará en unos segundos")
         available = self.ports()
         selected = self.config["puerto"]
         if not selected or selected not in [p["puerto"] for p in available]:
@@ -191,6 +201,25 @@ class Hardware:
             self.close()
             raise
 
+    def display_reading(self, weight, stable, dims=None):
+        # A late/parallel measurement must not erase a confirmed quote for the
+        # same package. This state belongs only to the physical display; partial
+        # API readings still contain no invented camera measurements.
+        previous = self.recommendation
+        if previous:
+            quoted = previous["medicion"]
+            same_weight = stable and weight > 0 and abs(weight - quoted["pesoKg"]) <= max(0.01, quoted["pesoKg"] * 0.02)
+            same_dims = dims is None or all(
+                abs(dims[key] - quoted[key]) <= max(0.6, quoted[key] * 0.05)
+                for key in ("largoCm", "anchoCm", "altoCm")
+            )
+            if same_weight and same_dims and time.monotonic() - previous["created"] < 900:
+                return self.send(weight, dims if dims is not None else quoted, previous["medio"])
+            self.recommendation = None
+        if dims is not None:
+            return self.send(weight, dims, None, pending=True)
+        return self.send_weight(weight, stable)
+
     def frame(self, request):
         from camera_analysis import analyze_frame
         role = request.get("vista")
@@ -237,6 +266,7 @@ class Hardware:
                     # Same physical station may get another COM after reconnect.
                     # Recalibration remains explicit if the weighing hardware changes.
                     self.config["puerto"] = selected
+                    self.recommendation = None
                     self.save()
             return self.status(request.get("sesion"))
         if command in ("tara", "calibrar_peso"):
@@ -245,6 +275,9 @@ class Hardware:
                 raw = statistics.median(samples)
                 with self.lock:
                     if command == "tara":
+                        factor = self.config.get("cuentasPorKg")
+                        if factor and (max(samples) - min(samples)) / abs(factor) > 0.02:
+                            raise ValueError("La báscula se mueve: deja la plataforma vacía y quieta antes de hacer la tara")
                         self.config["tara"] = raw
                     else:
                         mass = positive(request.get("masaKg"), "Masa conocida (kg)", 10)
@@ -256,6 +289,7 @@ class Hardware:
                         if (max(samples) - min(samples)) / abs(factor) > 0.02:
                             raise ValueError("La báscula se mueve: espera a que se estabilice")
                         self.config["cuentasPorKg"] = factor
+                    self.recommendation = None
                     self.save()
             return self.status(request.get("sesion"))
         if command == "calibrar_camaras":
@@ -277,6 +311,7 @@ class Hardware:
                                        "resolucion": [side["anchoImagen"], side["altoImagen"]]}}
             with self.lock:
                 self.config["camaras"] = calibration
+                self.recommendation = None
                 self.save()
             return self.status(request.get("sesion"))
         raise ValueError("Comando de estación inválido")
@@ -305,6 +340,8 @@ class Hardware:
             try:
                 if not stable:
                     raise ValueError("Peso recibido; espera a que la báscula se estabilice")
+                if weight < -0.02:
+                    raise ValueError("Peso negativo: comprueba que la plataforma esté vacía y realiza la tara; después verifica con una masa conocida")
                 if weight <= 0:
                     raise ValueError("Báscula conectada. Coloca el paquete sobre la plataforma")
                 if config["camaras"] is None:
@@ -316,7 +353,7 @@ class Hardware:
             except ValueError as exc:
                 base["estadoMedidas"] = str(exc)
                 try:
-                    base["pantalla"] = self.send_weight(weight, stable)
+                    base["pantalla"] = self.display_reading(weight, stable)
                     base["errorPantalla"] = None
                 except (ValueError, OSError) as display_error:
                     base["pantalla"] = None
@@ -334,7 +371,7 @@ class Hardware:
                       "advertencia": "Medición aproximada: cámaras fijas, caja centrada y cara lateral en la misma posición que al calibrar"}
             try:
                 # Receive measurements now; transport is set only by the quote.
-                result["pantalla"] = self.send(weight, dims, None, pending=True)
+                result["pantalla"] = self.display_reading(weight, stable, dims)
                 result["errorPantalla"] = None
             except (ValueError, OSError) as exc:
                 result["pantalla"] = None
@@ -344,4 +381,9 @@ class Hardware:
     def display(self, request):
         m = request["medicion"]
         with self.serial_lock:
-            return self.send(m["pesoKg"], m, request.get("medio"))
+            # Keep it only after the Arduino confirms reception. A failed quote
+            # display must never be reported as a newly confirmed recommendation.
+            result = self.send(m["pesoKg"], m, request.get("medio"))
+            self.recommendation = {"medicion": copy.deepcopy(m), "medio": request.get("medio"),
+                                   "created": time.monotonic()}
+            return result

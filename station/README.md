@@ -167,3 +167,28 @@ Cambiar de COM conserva tara, factor y calibración de cámaras. Si el COM anter
 
 
 El estado de la estación incluye camarasEnVivo con antigüedad, resolución y detección de los cuadros del mismo usuario; no devuelve imágenes. La selección inicial prefiere GENERAL WEBCAM arriba y C170 al lado, conserva selecciones físicas guardadas y excluye cámaras virtuales de la elección automática.
+
+
+## Pantalla 480 × 320 y muestras de presentación
+
+El firmware conserva HX711 DT=D10, SCK=D11, VCC=5V, USB a 115200 baudios y el controlador MCUFRIEND local. Antes de cotizar muestra el panel de peso, medidas y volumen. Después de cotizar cambia a una vista completa: nombre del transporte en letras grandes, vehículo vectorial a escala 6 (tres veces mayor que el dibujo anterior), trazos gruesos y carretera animada. El vehículo permanece centrado y no sale de la pantalla. Una franja inferior conserva peso, medidas y volumen en vivo; solo se repintan los valores modificados. Al retirar o cambiar el paquete vuelve al panel de medición.
+
+Límites de demostración configurados para esta maqueta (kg reales, sin multiplicar la lectura del sensor):
+
+| Transporte | Peso máximo |
+| --- | ---: |
+| Dron | 0.150 kg |
+| Bicicleta | 0.200 kg |
+| Motocicleta | 0.500 kg |
+| Camioneta | 10.000 kg |
+
+Las rutas, la urgencia, la fragilidad, el volumen y las zonas permitidas siguen participando. El dron no entra al Centro Histórico. Por eso un paquete muy ligero puede usar moto si bicicleta/dron no son factibles. En una ruta urbana corta, probar 0.180, 0.401 y 0.557 kg para observar bicicleta, moto y camioneta. Son límites para la presentación, no capacidades comerciales de vehículos reales.
+
+Los proveedores y los datos iniciales comparten `DEMO_WEIGHT_LIMITS_KG`. Los límites de la instalación activa se guardan en el catálogo de medios y se pueden editar desde Administración → Medios y tarifas. No ejecutar el seed para cambiar estos valores: el seed recrea los datos.
+
+La recomendación confirmada se conserva en la TFT ante nuevas lecturas del mismo paquete; cambia al cotizar nuevamente, retirar/cambiar la carga, recalibrar o expirar el resultado. Si temporalmente faltan imágenes, la pantalla puede conservar las dimensiones de la última cotización, pero la API no las presenta como una nueva medición de cámara.
+
+Para cargar el firmware, pausar el lector USB. El archivo local temporal `station/firmware-upload.json`, con `expires` en segundos Unix, impide que Python reabra el COM durante la carga y vence automáticamente. No cambia la calibración.
+
+
+Al pasar del paso Paquete al paso Medio, el formulario mantiene activas las cámaras y el sondeo de peso. El resultado de la cotización conserva sus valores originales para no cobrar un paquete distinto. Las nuevas lecturas actualizan la TFT; si cambia la carga o las dimensiones más allá de la tolerancia de lectura, se deshabilita Confirmar y se pide volver a cotizar. El modo manual conserva los valores introducidos por el operador.

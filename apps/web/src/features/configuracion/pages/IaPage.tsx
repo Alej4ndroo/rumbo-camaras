@@ -86,7 +86,7 @@ export function IaPage() {
       <PageHeader
         eyebrow="Adapter + Chain of Responsibility + Circuit Breaker"
         title="Proveedores de IA"
-        subtitle="Cada proveedor habla su idioma (JSON, XML u objeto interno). Un adaptador lo traduce a Sugerencia{ medio, motivo }. Si uno falla, se pregunta al siguiente."
+        subtitle="Establece el orden de los proveedores y revisa cómo responde el sistema ante una falla."
         actions={
           <Button onClick={() => test.mutate()} loading={test.isPending}>
             <FlaskConical className="h-4 w-4" /> Probar en vivo
@@ -101,7 +101,7 @@ export function IaPage() {
           <CardHeader title="Orden de consulta" subtitle="El modelo interno siempre queda como red de seguridad" icon={<BrainCircuit className="h-4 w-4" />} />
           <CardBody className="space-y-3">
             {ordered.map((provider, index) => (
-              <div key={provider.id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
+              <div key={provider.id} className="flex items-center gap-3 rounded-md border border-slate-200 p-3">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink-900 text-xs font-bold text-white">{index + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 text-sm font-bold text-ink-900">
@@ -141,7 +141,7 @@ export function IaPage() {
           <CardHeader title="Simulador de fallas (proveedores externos)" subtitle="Tumba un proveedor y mira cómo el sistema sigue respondiendo" icon={<Zap className="h-4 w-4" />} />
           <CardBody className="space-y-4">
             {external.data?.map((provider) => (
-              <div key={provider.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
+              <div key={provider.id} className="space-y-3 rounded-md border border-slate-200 p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-bold text-ink-900">
                     {provider.nombre} <Badge>{provider.formato}</Badge>

@@ -11,3 +11,6 @@ __pycache__/
 station/config.local.json
 station/config.local.tmp
 station/arduino/build/
+
+station/arduino/build-modern/
+station/firmware-upload.json

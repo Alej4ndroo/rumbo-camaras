@@ -34,7 +34,9 @@ function CameraView({ deviceId, title, retry }: { deviceId: string; title: strin
     const tick = async () => {
       if (!active) return;
       const element = video.current;
-      if (element && element.readyState >= 2 && element.videoWidth && !document.hidden) {
+      // Keep analysis active while the connected station is open, even if the
+      // operator switches to another window to calibrate or inspect readings.
+      if (element && element.readyState >= 2 && element.videoWidth) {
         const scale = Math.min(1, 640 / element.videoWidth, 480 / element.videoHeight);
         canvas.width = Math.round(element.videoWidth * scale); canvas.height = Math.round(element.videoHeight * scale);
         canvas.getContext('2d')!.drawImage(element, 0, 0, canvas.width, canvas.height);
@@ -72,7 +74,7 @@ function CameraView({ deviceId, title, retry }: { deviceId: string; title: strin
     })();
     return () => { active = false; clearTimeout(timer); abort.abort(); stream?.getTracks().forEach(track => track.stop()); if (videoElement) videoElement.srcObject = null; };
   }, [deviceId, retry, title]);
-  return <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-900 text-white">
+  return <div className="overflow-hidden rounded-md border border-slate-200 bg-slate-900 text-white">
     <p className="flex items-center gap-2 px-3 py-2 text-xs"><Camera className="h-3.5 w-3.5" />{title}<span className="ml-auto text-[10px] text-teal-300">{live ? 'EN VIVO' : deviceId ? 'SIN VIDEO' : 'PENDIENTE'}</span></p>
     {deviceId ? <>
       <div className="relative bg-black" style={{ aspectRatio: `${size.width}/${size.height}` }}>
@@ -141,7 +143,7 @@ export function LiveCameras() {
     {!ready && <p className="text-xs text-slate-600">{error || 'Solicitando acceso a la cámara…'}</p>}
     {ready && <div className="grid gap-3 sm:grid-cols-2"><CameraView deviceId={primary} title="Superior" retry={retry} /><CameraView deviceId={secondary} title="Lateral" retry={retry} /></div>}
     <details className="text-xs text-slate-600"><summary className="cursor-pointer font-semibold">Cámaras y estado de medición</summary>
-      <div className="mt-2 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <div className="mt-2 space-y-3 rounded-md border border-slate-200 bg-slate-50 p-3">
         {ready && <div className="grid gap-3 sm:grid-cols-2">
           <label>Cámara superior<select className="mt-1 block w-full rounded border border-slate-200 bg-white p-2" value={primary} onChange={e => { setPrimary(e.target.value); try { localStorage.setItem('rumbo-camara-superior', e.target.value); } catch { /* opcional */ } }}><option value="">Sin cámara</option>{devices.filter(d => d.deviceId !== secondary).map((d,i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Cámara ${i+1}`}</option>)}</select></label>
           <label>Cámara lateral<select className="mt-1 block w-full rounded border border-slate-200 bg-white p-2" value={secondary} onChange={e => { setSecondary(e.target.value); try { localStorage.setItem('rumbo-camara-lateral', e.target.value); } catch { /* opcional */ } }}><option value="">Sin cámara</option>{devices.filter(d => d.deviceId !== primary).map((d,i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Cámara ${i+1}`}</option>)}</select></label>

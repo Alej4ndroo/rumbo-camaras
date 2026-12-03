@@ -28,7 +28,7 @@ export function PanelPedidosPage() {
     <div className="animate-fade-up">
       <PageHeader
         title="Pedidos"
-        subtitle="El reporte usa las mismas consultas que el seguimiento: sólo cambia el presentador (CSV)."
+        subtitle="Consulta los envíos, filtra por estado y descarga el reporte de pedidos."
         actions={
           <Button variant="secondary" loading={reporte.isPending} onClick={() => reporte.mutate()}>
             <FileSpreadsheet className="h-4 w-4" /> Reporte CSV

@@ -152,7 +152,7 @@ export function SistemaPage() {
         <CardHeader title="Tabla de enrutamiento del API Gateway" subtitle="Agregar un servicio = una línea; sesión, bitácora y firma se aplican solas" icon={<Server className="h-4 w-4" />} />
         <CardBody className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
           {salud.data?.rutas.map((ruta) => (
-            <div key={ruta.prefix} className="rounded-xl border border-slate-100 px-3 py-2 text-xs">
+            <div key={ruta.prefix} className="rounded-md border border-slate-100 px-3 py-2 text-xs">
               <p className="font-mono font-bold text-ink-900">{ruta.prefix}</p>
               <p className="text-slate-500">
                 → {ruta.service} · {ruta.access} · {ruta.descripcion}
